@@ -1,0 +1,30 @@
+.include TSMC_180nm.txt
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param Wp=20*LAMBDA
+.param L={2*LAMBDA}
+.global gnd
+Vdd vdd 0 'SUPPLY'
+* ---------- CMOS inverter with parameterised widths ----------
+.subckt inv y z vd gd wp={Wp} wn={Wn}
+M1 y z gd gnd CMOSN W={wn} L={L}
++ AS={2.5*L*wn} PS={5*L+2*wn}
++ AD={2.5*L*wn} PD={5*L+2*wn}
+M2  y  z  vd  vd  CMOSP  W={wp}  L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+.ends inv
+
+Xinv1 a0bar a0 vdd gnd inv wp={Wp} wn={Wn}
+*------------inputs
+Va0 a0 gnd pulse 1.8 0 10n 0.01n 0.01n 10n 20n
+.control
+set hcopypscolor=1
+set color0=white
+set color1=black
+tran 0.01n 80n
+set curplottitle="Aaron A-2025102103-q1-inv"
+plot v(a0) v(a0bar)
+.endc
+.end

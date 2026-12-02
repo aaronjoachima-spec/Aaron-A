@@ -1,0 +1,6 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Users/aaron/OneDrive/Documents/VLSI/verilog/cla4b.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module cla4b
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Users/aaron/OneDrive/Documents/VLSI/verilog/tb_cla4b.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module tb_cla4b
+INFO: [VRFC 10-2263] Analyzing Verilog file "C:/Vivado/cla 4b/cla 4b.sim/sim_1/behav/xsim/glbl.v" into library xil_defaultlib
+INFO: [VRFC 10-311] analyzing module glbl

@@ -1,0 +1,144 @@
+magic
+tech scmos
+timestamp 1796090304
+use dff  Xdffsum0
+timestamp 1764400000
+transform 1 0 47 0 1 0
+box -47 0 183 114
+use dff  Xdffsum1
+timestamp 1764400000
+transform 1 0 297 0 1 0
+box -47 0 183 114
+use dff  Xdffsum2
+timestamp 1764400000
+transform 1 0 547 0 1 0
+box -47 0 183 114
+use dff  Xdffsum3
+timestamp 1764400000
+transform 1 0 797 0 1 0
+box -47 0 183 114
+use dff  Xdffsum4
+timestamp 1764400000
+transform 1 0 1047 0 1 0
+box -47 0 183 114
+use dff  Xdffsum5
+timestamp 1764400000
+transform 1 0 1297 0 1 0
+box -47 0 183 114
+use dff  Xdffsum6
+timestamp 1764400000
+transform 1 0 1547 0 1 0
+box -47 0 183 114
+use dff  Xdffsum7
+timestamp 1764400000
+transform 1 0 1797 0 1 0
+box -47 0 183 114
+use dff  Xdffcout1
+timestamp 1764400000
+transform 1 0 2047 0 1 0
+box -47 0 183 114
+use dff  Xdffcout2
+timestamp 1764400000
+transform 1 0 2297 0 1 0
+box -47 0 183 114
+use cla4  Xcla_lower
+timestamp 1796090303
+transform 1 0 0 0 1 364
+box 0 0 2506 956
+use cla4  Xcla_upper
+timestamp 1796090303
+transform 1 0 2526 0 1 364
+box 0 0 2506 956
+use inv  Xselbar
+timestamp 1789817914
+transform 1 0 86 0 1 1559
+box -86 11 -19 118
+use and  Xcsel1
+timestamp 1795112028
+transform 1 0 115 0 1 1566
+box -28 4 89 94
+use and  Xcsel2
+timestamp 1795112028
+transform 1 0 252 0 1 1566
+box -28 4 89 94
+use or  Xcsel3
+timestamp 1764400000
+transform 1 0 373 0 1 1570
+box -12 0 70 88
+use and  Xcoutsel
+timestamp 1795112028
+transform 1 0 491 0 1 1566
+box -28 4 89 94
+use dff  Xdffa1
+timestamp 1764400000
+transform 1 0 297 0 1 1927
+box -47 0 183 114
+use dff  Xdffa0
+timestamp 1764400000
+transform 1 0 47 0 1 1927
+box -47 0 183 114
+use dff  Xdffa2
+timestamp 1764400000
+transform 1 0 547 0 1 1927
+box -47 0 183 114
+use dff  Xdffa4
+timestamp 1764400000
+transform 1 0 1047 0 1 1927
+box -47 0 183 114
+use dff  Xdffa3
+timestamp 1764400000
+transform 1 0 797 0 1 1927
+box -47 0 183 114
+use dff  Xdffa5
+timestamp 1764400000
+transform 1 0 1297 0 1 1927
+box -47 0 183 114
+use dff  Xdffa7
+timestamp 1764400000
+transform 1 0 1797 0 1 1927
+box -47 0 183 114
+use dff  Xdffa6
+timestamp 1764400000
+transform 1 0 1547 0 1 1927
+box -47 0 183 114
+use dff  Xdffb0
+timestamp 1764400000
+transform 1 0 2047 0 1 1927
+box -47 0 183 114
+use dff  Xdffb1
+timestamp 1764400000
+transform 1 0 2297 0 1 1927
+box -47 0 183 114
+use dff  Xdffb3
+timestamp 1764400000
+transform 1 0 297 0 1 2291
+box -47 0 183 114
+use dff  Xdffb2
+timestamp 1764400000
+transform 1 0 47 0 1 2291
+box -47 0 183 114
+use dff  Xdffb4
+timestamp 1764400000
+transform 1 0 547 0 1 2291
+box -47 0 183 114
+use dff  Xdffb6
+timestamp 1764400000
+transform 1 0 1047 0 1 2291
+box -47 0 183 114
+use dff  Xdffb5
+timestamp 1764400000
+transform 1 0 797 0 1 2291
+box -47 0 183 114
+use dff  Xdffb7
+timestamp 1764400000
+transform 1 0 1297 0 1 2291
+box -47 0 183 114
+use dff  Xdffcin2
+timestamp 1764400000
+transform 1 0 1797 0 1 2291
+box -47 0 183 114
+use dff  Xdffcin1
+timestamp 1764400000
+transform 1 0 1547 0 1 2291
+box -47 0 183 114
+<< end >>

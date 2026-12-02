@@ -1,0 +1,334 @@
+.include TSMC_180nm.txt
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param Wp=20*LAMBDA
+.param L={2*LAMBDA}
+.global gnd
+Vdd vdd 0 'SUPPLY'
+* CMOS inverter
+.subckt inv y z vd gd wp={Wp} wn={Wn}
+M1 y z gd gnd CMOSN W={wn} L={L}
++ AS={2.5*L*wn} PS={5*L+2*wn}
++ AD={2.5*L*wn} PD={5*L+2*wn}
+M2 y z vd vd CMOSP W={wp} L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+.ends inv
+* 2-input NAND
+.subckt nand a b y vd gd wp={Wp} wn={Wn}
+M1 y a s gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M2 s b gd gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M3 y a vd vd CMOSP W={wp} L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+M4 y b vd vd CMOSP W={wp} L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+.ends nand
+* 2-input AND
+.subckt and2 a b y vd gd wp={Wp} wn={Wn}
+Xn1 a b nbar vd gd nand wp={wp} wn={wn}
+Xi1 y nbar vd gd inv wp={wp} wn={wn}
+.ends and2
+* 2-input OR
+.subckt or2 a b y vd gd wp={Wp} wn={Wn}
+Xi2 abar a vd gd inv wp={wp} wn={wn}
+Xi3 bbar b vd gd inv wp={wp} wn={wn}
+Xn2 abar bbar y vd gd nand wp={wp} wn={wn}
+.ends or2
+* XOR: inputs a,b and their complements abar,bbar
+.subckt xor y a b abar bbar vd gd wp={Wp} wn={Wn}
+M1 y a s2 gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M2 s2 b gd gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M3 y abar s3 gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M4 s3 bbar gd gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M5 y a s1 vd CMOSP W={2*wp} L={L}
++ AS={2.5*L*2*wp} PS={5*L+2*2*wp}
++ AD={2.5*L*2*wp} PD={5*L+2*2*wp}
+M6 y b s1 vd CMOSP W={2*wp} L={L}
++ AS={2.5*L*2*wp} PS={5*L+2*2*wp}
++ AD={2.5*L*2*wp} PD={5*L+2*2*wp}
+M7 s1 abar vd vd CMOSP W={2*wp} L={L}
++ AS={2.5*L*2*wp} PS={5*L+2*2*wp}
++ AD={2.5*L*2*wp} PD={5*L+2*2*wp}
+M8 s1 bbar vd vd CMOSP W={2*wp} L={L}
++ AS={2.5*L*2*wp} PS={5*L+2*2*wp}
++ AD={2.5*L*2*wp} PD={5*L+2*2*wp}
+.ends xor
+* STATIC D LATCH AND MASTER-SLAVE D FLIP-FLOP
+.subckt slatch d en enbar q vdd gnd wp={Wp} wn={Wn}
+* Input transmission gate
+M1 x enbar d vdd CMOSP W={wp} L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+M2 x en d gnd CMOSN W={wn} L={L}
++ AS={2.5*L*wn} PS={5*L+2*wn}
++ AD={2.5*L*wn} PD={5*L+2*wn}
+* Cross-coupled inverters
+X1 qb x vdd gnd inv wp={wp} wn={wn}
+X2 q qb vdd gnd inv wp={wp} wn={wn}
+* Feedback transmission gate
+M3 x en q vdd CMOSP W={wp} L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+M4 x enbar q gnd CMOSN W={wn} L={L}
++ AS={2.5*L*wn} PS={5*L+2*wn}
++ AD={2.5*L*wn} PD={5*L+2*wn}
+.ends slatch
+.subckt dff d clk clkbar q vdd gnd wp={Wp} wn={Wn}
+* Master latch transparent when CLK=0
+Xm d clkbar clk qm vdd gnd slatch wp={wp} wn={wn}
+* Slave latch transparent when CLK=1
+Xs qm clk clkbar q vdd gnd slatch wp={wp} wn={wn}
+.ends dff
+.subckt cla4 a0 a1 a2 a3 b0 b1 b2 b3 c0
++ sum0 sum1 sum2 sum3 cout vdd gnd
+* Complement input bits for XOR cells
+* a complements
+* b complements
+Xa0 a0bar a0 vdd gnd inv wp={Wp} wn={Wn}
+Xa1 a1bar a1 vdd gnd inv wp={Wp} wn={Wn}
+Xa2 a2bar a2 vdd gnd inv wp={Wp} wn={Wn}
+Xa3 a3bar a3 vdd gnd inv wp={Wp} wn={Wn}
+Xb0 b0bar b0 vdd gnd inv wp={Wp} wn={Wn}
+Xb1 b1bar b1 vdd gnd inv wp={Wp} wn={Wn}
+Xb2 b2bar b2 vdd gnd inv wp={Wp} wn={Wn}
+Xb3 b3bar b3 vdd gnd inv wp={Wp} wn={Wn}
+* Generate: gi = ai AND bi
+Xg0 a0 b0 g0bar vdd gnd nand wp={Wp} wn={Wn}
+Xg1 a1 b1 g1bar vdd gnd nand wp={Wp} wn={Wn}
+Xg2 a2 b2 g2bar vdd gnd nand wp={Wp} wn={Wn}
+Xg3 a3 b3 g3bar vdd gnd nand wp={Wp} wn={Wn}
+Xi0 g0 g0bar vdd gnd inv wp={Wp} wn={Wn}
+Xi1 g1 g1bar vdd gnd inv wp={Wp} wn={Wn}
+Xi2 g2 g2bar vdd gnd inv wp={Wp} wn={Wn}
+Xi3 g3 g3bar vdd gnd inv wp={Wp} wn={Wn}
+* Propagate: pi = ai XOR bi
+Xp0 p0 a0 b0 a0bar b0bar vdd gnd xor wp={Wp} wn={Wn}
+Xp1 p1 a1 b1 a1bar b1bar vdd gnd xor wp={Wp} wn={Wn}
+Xp2 p2 a2 b2 a2bar b2bar vdd gnd xor wp={Wp} wn={Wn}
+Xp3 p3 a3 b3 a3bar b3bar vdd gnd xor wp={Wp} wn={Wn}
+* Inverting pi
+Xip0 p0bar p0 vdd gnd inv wp={Wp} wn={Wn}
+Xip1 p1bar p1 vdd gnd inv wp={Wp} wn={Wn}
+Xip2 p2bar p2 vdd gnd inv wp={Wp} wn={Wn}
+Xip3 p3bar p3 vdd gnd inv wp={Wp} wn={Wn}
+* c1 = g0 + p0*c0
+Xc10 p0 c0 t10 vdd gnd and2 wp={Wp} wn={Wn}
+Xc11 g0 t10 c1 vdd gnd or2 wp={Wp} wn={Wn}
+* c2 = g1 + p1*g0 + p1*p0*c0
+Xc20 p1 g0 t20 vdd gnd and2 wp={Wp} wn={Wn}
+Xc21 p1 p0 t21 vdd gnd and2 wp={Wp} wn={Wn}
+Xc22 t21 c0 t22 vdd gnd and2 wp={Wp} wn={Wn}
+Xc23 g1 t20 u20 vdd gnd or2 wp={Wp} wn={Wn}
+Xc24 u20 t22 c2 vdd gnd or2 wp={Wp} wn={Wn}
+* c3 = g2 + p2*g1 + p2*p1*g0 + p2*p1*p0*c0
+Xc30 p2 g1 t30 vdd gnd and2 wp={Wp} wn={Wn}
+Xc31 p2 p1 t31 vdd gnd and2 wp={Wp} wn={Wn}
+Xc32 t31 g0 t32 vdd gnd and2 wp={Wp} wn={Wn}
+Xc33 p2 p1 t33 vdd gnd and2 wp={Wp} wn={Wn}
+Xc34 t33 p0 t34 vdd gnd and2 wp={Wp} wn={Wn}
+Xc35 t34 c0 t35 vdd gnd and2 wp={Wp} wn={Wn}
+Xc36 g2 t30 u30 vdd gnd or2 wp={Wp} wn={Wn}
+Xc37 u30 t32 u31 vdd gnd or2 wp={Wp} wn={Wn}
+Xc38 u31 t35 c3 vdd gnd or2 wp={Wp} wn={Wn}
+* c4 = g3 + p3*g2 + p3*p2*g1
+*      + p3*p2*p1*g0 + p3*p2*p1*p0*c0
+Xc40 p3 g2 t40 vdd gnd and2 wp={Wp} wn={Wn}
+Xc41 p3 p2 t41 vdd gnd and2 wp={Wp} wn={Wn}
+Xc42 t41 g1 t42 vdd gnd and2 wp={Wp} wn={Wn}
+Xc43 p3 p2 t43 vdd gnd and2 wp={Wp} wn={Wn}
+Xc44 t43 p1 t44 vdd gnd and2 wp={Wp} wn={Wn}
+Xc45 t44 g0 t45 vdd gnd and2 wp={Wp} wn={Wn}
+Xc46 p3 p2 t46 vdd gnd and2 wp={Wp} wn={Wn}
+Xc47 t46 p1 t47 vdd gnd and2 wp={Wp} wn={Wn}
+Xc48 t47 p0 t48 vdd gnd and2 wp={Wp} wn={Wn}
+Xc49 t48 c0 t49 vdd gnd and2 wp={Wp} wn={Wn}
+Xc410 g3 t40 u40 vdd gnd or2 wp={Wp} wn={Wn}
+Xc411 u40 t42 u41 vdd gnd or2 wp={Wp} wn={Wn}
+Xc412 u41 t45 u42 vdd gnd or2 wp={Wp} wn={Wn}
+Xc413 u42 t49 cout vdd gnd or2 wp={Wp} wn={Wn}
+
+* Complement carry signals for XOR sum gates
+Xic0 c0bar c0 vdd gnd inv wp={Wp} wn={Wn}
+Xic1 c1bar c1 vdd gnd inv wp={Wp} wn={Wn}
+Xic2 c2bar c2 vdd gnd inv wp={Wp} wn={Wn}
+Xic3 c3bar c3 vdd gnd inv wp={Wp} wn={Wn}
+* Sum: sumi = pi XOR ci
+Xs0 sum0 p0 c0 p0bar c0bar vdd gnd xor wp={Wp} wn={Wn}
+Xs1 sum1 p1 c1 p1bar c1bar vdd gnd xor wp={Wp} wn={Wn}
+Xs2 sum2 p2 c2 p2bar c2bar vdd gnd xor wp={Wp} wn={Wn}
+Xs3 sum3 p3 c3 p3bar c3bar vdd gnd xor wp={Wp} wn={Wn}
+.ends cla4
+* 8-BIT SIMD ADDER
+* sel=0: one 8-bit addition (carry from lower CLA to upper CLA)
+* sel=1: two independent 4-bit additions
+.subckt simd8
++ a0in a1in a2in a3in a4in a5in a6in a7in
++ b0in b1in b2in b3in b4in b5in b6in b7in
++ cin1in cin2in sel clk clkbar
++ sumout0 sumout1 sumout2 sumout3
++ sumout4 sumout5 sumout6 sumout7
++ cout1 cout2 vdd gnd
+
+* ------------------------------------------------------------
+* INPUT REGISTERS: a[7:0]
+* ------------------------------------------------------------
+Xdffa0 a0in clk clkbar a0 vdd gnd dff wp={Wp} wn={Wn}
+Xdffa1 a1in clk clkbar a1 vdd gnd dff wp={Wp} wn={Wn}
+Xdffa2 a2in clk clkbar a2 vdd gnd dff wp={Wp} wn={Wn}
+Xdffa3 a3in clk clkbar a3 vdd gnd dff wp={Wp} wn={Wn}
+Xdffa4 a4in clk clkbar a4 vdd gnd dff wp={Wp} wn={Wn}
+Xdffa5 a5in clk clkbar a5 vdd gnd dff wp={Wp} wn={Wn}
+Xdffa6 a6in clk clkbar a6 vdd gnd dff wp={Wp} wn={Wn}
+Xdffa7 a7in clk clkbar a7 vdd gnd dff wp={Wp} wn={Wn}
+
+* INPUT REGISTERS: b[7:0]
+Xdffb0 b0in clk clkbar b0 vdd gnd dff wp={Wp} wn={Wn}
+Xdffb1 b1in clk clkbar b1 vdd gnd dff wp={Wp} wn={Wn}
+Xdffb2 b2in clk clkbar b2 vdd gnd dff wp={Wp} wn={Wn}
+Xdffb3 b3in clk clkbar b3 vdd gnd dff wp={Wp} wn={Wn}
+Xdffb4 b4in clk clkbar b4 vdd gnd dff wp={Wp} wn={Wn}
+Xdffb5 b5in clk clkbar b5 vdd gnd dff wp={Wp} wn={Wn}
+Xdffb6 b6in clk clkbar b6 vdd gnd dff wp={Wp} wn={Wn}
+Xdffb7 b7in clk clkbar b7 vdd gnd dff wp={Wp} wn={Wn}
+
+* INPUT REGISTERS: carry inputs
+Xdffcin1 cin1in clk clkbar cin1int vdd gnd dff wp={Wp} wn={Wn}
+Xdffcin2 cin2in clk clkbar cin2int vdd gnd dff wp={Wp} wn={Wn}
+
+Xcla_lower
++ a0 a1 a2 a3
++ b0 b1 b2 b3
++ cin1int
++ sum0 sum1 sum2 sum3 cout1int
++ vdd gnd cla4
+Xselbar selbar sel vdd gnd inv wp={Wp} wn={Wn}
+
+Xcsel1 selbar cout1int tsel1 vdd gnd and2 wp={Wp} wn={Wn}
+Xcsel2 sel cin2int tsel2 vdd gnd and2 wp={Wp} wn={Wn}
+Xcsel3 tsel1 tsel2 cinsel vdd gnd or2 wp={Wp} wn={Wn}
+
+Xcoutsel sel cout1int cout1intsel vdd gnd and2 wp={Wp} wn={Wn}
+
+* ------------------------------------------------------------
+* UPPER 4-BIT CLA: bits 4 to 7
+* ------------------------------------------------------------
+Xcla_upper
++ a4 a5 a6 a7
++ b4 b5 b6 b7
++ cinsel
++ sum4 sum5 sum6 sum7 cout2int
++ vdd gnd cla4
+
+* ------------------------------------------------------------
+* OUTPUT REGISTERS
+* ------------------------------------------------------------
+Xdffsum0 sum0 clk clkbar sumout0 vdd gnd dff wp={Wp} wn={Wn}
+Xdffsum1 sum1 clk clkbar sumout1 vdd gnd dff wp={Wp} wn={Wn}
+Xdffsum2 sum2 clk clkbar sumout2 vdd gnd dff wp={Wp} wn={Wn}
+Xdffsum3 sum3 clk clkbar sumout3 vdd gnd dff wp={Wp} wn={Wn}
+Xdffsum4 sum4 clk clkbar sumout4 vdd gnd dff wp={Wp} wn={Wn}
+Xdffsum5 sum5 clk clkbar sumout5 vdd gnd dff wp={Wp} wn={Wn}
+Xdffsum6 sum6 clk clkbar sumout6 vdd gnd dff wp={Wp} wn={Wn}
+Xdffsum7 sum7 clk clkbar sumout7 vdd gnd dff wp={Wp} wn={Wn}
+
+Xdffcout1 cout1intsel clk clkbar cout1 vdd gnd dff wp={Wp} wn={Wn}
+Xdffcout2 cout2int clk clkbar cout2 vdd gnd dff wp={Wp} wn={Wn}
+
+.ends simd8
+
+* ============================================================
+* TOP-LEVEL TEST CIRCUIT
+* Example: a=8'hFF, b=8'h01, cin1=0, cin2=0
+* sel=0 initially, then sel=1 at 35 ns.
+* ============================================================
+
+* Clock: rising edges at 10 ns, 30 ns, 50 ns, 70 ns
+Vclk clk gnd pulse(0 1.8 10n 0.01n 0.01n 9.98n 20n)
+Vclkb clkbar gnd pulse(1.8 0 10n 0.01n 0.01n 9.98n 20n)
+
+Va0 a0in gnd 1.8
+Va1 a1in gnd 1.8
+Va2 a2in gnd 1.8
+Va3 a3in gnd 1.8
+Va4 a4in gnd 1.8
+Va5 a5in gnd 1.8
+Va6 a6in gnd 1.8
+Va7 a7in gnd 1.8
+
+Vb0 b0in gnd 1.8
+Vb1 b1in gnd 0
+Vb2 b2in gnd 0
+Vb3 b3in gnd 0
+Vb4 b4in gnd 0
+Vb5 b5in gnd 0
+Vb6 b6in gnd 0
+Vb7 b7in gnd 0
+
+* Carry inputs
+Vcin1 cin1in gnd 0
+Vcin2 cin2in gnd 0
+
+* sel=0 first; changes to sel=1 at 35 ns
+Vsel sel gnd pulse(0 1.8 35n 0.01n 0.01n 100n 200n)
+
+* Top-level SIMD instance
+Xsimd
++ a0in a1in a2in a3in a4in a5in a6in a7in
++ b0in b1in b2in b3in b4in b5in b6in b7in
++ cin1in cin2in sel clk clkbar
++ sumout0 sumout1 sumout2 sumout3
++ sumout4 sumout5 sumout6 sumout7
++ cout1 cout2 vdd gnd simd8
+
+* Output loads (same style as the supplied 4-bit netlist)
+Xload0 load0 sumout0 vdd gnd inv
+Xload1 load1 sumout1 vdd gnd inv
+Xload2 load2 sumout2 vdd gnd inv
+Xload3 load3 sumout3 vdd gnd inv
+Xload4 load4 sumout4 vdd gnd inv
+Xload5 load5 sumout5 vdd gnd inv
+Xload6 load6 sumout6 vdd gnd inv
+Xload7 load7 sumout7 vdd gnd inv
+Xloadc1 loadc1 cout1 vdd gnd inv
+Xloadc2 loadc2 cout2 vdd gnd inv
+
+* ============================================================
+* TRANSIENT SIMULATION
+* ============================================================
+
+.control
+set hcopypscolor = 1
+set color0=white
+set color1=black
+
+tran 0.01n 80n
+set curplottitle="Aaron A-2025102103-q2-simd"
+* Plot clock, select and registered outputs
+plot v(clk) v(sel)
+plot v(sumout0)
+plot v(sumout1)
+plot v(sumout2)
+plot v(sumout3)
+plot v(sumout4)
+plot v(sumout5)
+plot v(sumout6)
+plot v(sumout7)
+plot v(cout1)
+plot v(cout2)
+.endc
+.end

@@ -1,0 +1,51 @@
+.include TSMC_180nm.txt
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param Wp=20*LAMBDA
+.param L={2*LAMBDA}
+.global gnd
+Vdd vdd 0 'SUPPLY'
+* ---------- CMOS inverter with parameterised widths ----------
+.subckt inv y z vd gd wp={Wp} wn={Wn}
+M1 y z gd gnd CMOSN W={wn} L={L}
++ AS={2.5*L*wn} PS={5*L+2*wn}
++ AD={2.5*L*wn} PD={5*L+2*wn}
+M2  y  z  vd  vd  CMOSP  W={wp}  L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+.ends inv
+* ------------- NAND gate using static CMOS
+.subckt nand a b y vd gd wp={Wp} wn={Wn}
+M1 y a s gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M2 s b gd gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M3 y a vd vd CMOSP W={wp} L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+M4 y b vd vd CMOSP W={wp} L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+.ends nand
+* ------------- 2 input OR
+.subckt or2 a b y vd gd wp={Wp} wn={Wn}
+Xi2 abar a vd gd inv wp={wp} wn={wn}
+Xi3 bbar b vd gd inv wp={wp} wn={wn}
+Xn2 abar bbar y vd gd nand wp={wp} wn={wn}
+.ends or2
+Xor a0 b0 a0orb0 vdd gnd or2 wp={Wp} wn={Wn}
+*--------- Inputs 
+Va0 a0 gnd pulse(0V 1.8V 20n 0.01n 0.01n 20n 40n)
+Vb0 b0 gnd pulse(0V 1.8V 10n 0.01n 0.01n 10n 20n)
+.control
+set hcopypscolor=1
+set color0=white
+set color1=black
+tran 0.01n 80n
+set curplottitle="Aaron A-2025102103-q1-or"
+plot v(a0) v(b0) v(a0orb0)
+.endc
+.end

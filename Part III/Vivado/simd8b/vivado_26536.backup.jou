@@ -1,0 +1,30 @@
+#-----------------------------------------------------------
+# Vivado v2025.2 (64-bit)
+# SW Build 6299465 on Fri Nov 14 19:35:11 GMT 2025
+# IP Build 6300035 on Fri Nov 14 10:48:45 MST 2025
+# SharedData Build 6298862 on Thu Nov 13 04:50:51 MST 2025
+# Start of session at: Wed Nov 11 20:24:35 2026
+# Process ID         : 26536
+# Current directory  : C:/Users/aaron/OneDrive/Documents/VLSI Project Vivado/simd8b
+# Command line       : vivado.exe -gui_launcher_event rodinguilauncherevent19848 C:\Users\aaron\OneDrive\Documents\VLSI Project Vivado\simd8b\simd8b.xpr
+# Log file           : C:/Users/aaron/OneDrive/Documents/VLSI Project Vivado/simd8b/vivado.log
+# Journal file       : C:/Users/aaron/OneDrive/Documents/VLSI Project Vivado/simd8b\vivado.jou
+# Running On         : AaronLaptop
+# Platform           : Windows Server 2016 or Windows 10
+# Operating System   : 26300
+# Processor Detail   : Intel(R) Core(TM) Ultra 5 125U
+# CPU Frequency      : 2688 MHz
+# CPU Physical cores : 12
+# CPU Logical cores  : 14
+# Host memory        : 16617 MB
+# Swap memory        : 3087 MB
+# Total Virtual      : 19704 MB
+# Available Virtual  : 4497 MB
+#-----------------------------------------------------------
+start_gui
+open_project {C:/Users/aaron/OneDrive/Documents/VLSI Project Vivado/simd8b/simd8b.xpr}
+update_compile_order -fileset sim_1
+update_compile_order -fileset sources_1
+reset_run synth_1
+launch_runs synth_1 -jobs 7
+wait_on_run synth_1

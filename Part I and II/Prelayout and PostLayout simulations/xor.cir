@@ -1,0 +1,59 @@
+.include TSMC_180nm.txt
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param Wp=20*LAMBDA
+.param L={2*LAMBDA}
+.global gnd
+Vdd vdd 0 'SUPPLY'
+* ---------- CMOS inverter with parameterised widths ----------
+.subckt inv y z vd gd wp={Wp} wn={Wn}
+M1 y z gd gnd CMOSN W={wn} L={L}
++ AS={2.5*L*wn} PS={5*L+2*wn}
++ AD={2.5*L*wn} PD={5*L+2*wn}
+M2  y  z  vd  vd  CMOSP  W={wp}  L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+.ends inv
+* ------------- XOR gate using static CMOS
+.subckt xor y a b abar bbar vd gd wp={Wp} wn={Wn}
+M1 y a s2 gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M2 s2 b gd gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M3 y abar s3 gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M4 s3 bbar gd gnd CMOSN W={2*wn} L={L}
++ AS={2.5*L*2*wn} PS={5*L+2*2*wn}
++ AD={2.5*L*2*wn} PD={5*L+2*2*wn}
+M5 y a s1 s1 CMOSP W={2*wp} L={L}
++ AS={2.5*L*2*wp} PS={5*L+2*2*wp}
++ AD={2.5*L*2*wp} PD={5*L+2*2*wp}
+M6 y b s1 s1 CMOSP W={2*wp} L={L}
++ AS={2.5*L*2*wp} PS={5*L+2*2*wp}
++ AD={2.5*L*2*wp} PD={5*L+2*2*wp}
+M7 s1 abar vd vd CMOSP W={2*wp} L={L}
++ AS={2.5*L*2*wp} PS={5*L+2*2*wp}
++ AD={2.5*L*2*wp} PD={5*L+2*2*wp}
+M8 s1 bbar vd vd CMOSP W={2*wp} L={L}
++ AS={2.5*L*2*wp} PS={5*L+2*2*wp}
++ AD={2.5*L*2*wp} PD={5*L+2*2*wp}
+.ends xor
+Xinv1 a0bar a0 vdd gnd inv wp={Wp} wn={Wn}
+Xinv2 b0bar b0 vdd gnd inv wp={Wp} wn={Wn}
+Xxor a0xorb0 a0 b0 a0bar b0bar vdd gnd xor wp={Wp} wn={Wn}
+*--------- Inputs 
+Va0 a0 gnd pulse(0V 1.8V 20n 0.01n 0.01n 20n 40n)
+Vb0 b0 gnd pulse(0V 1.8V 10n 0.01n 0.01n 10n 20n)
+.control
+set hcopypscolor=1
+set color0=white
+set color1=black
+tran 0.01n 80n
+set curplottitle="Aaron A-2025102103-q1-xor"
+plot v(a0) v(b0) v(a0xorb0)
+.endc
+.end

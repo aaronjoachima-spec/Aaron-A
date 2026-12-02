@@ -1,0 +1,31 @@
+.include TSMC_180nm.txt
+.param SUPPLY=1.8
+.global gnd
+.option scale=0.09u
+Vdd vdd 0 'SUPPLY'
+* ---------- Extracted devices (A->a0, B->b0, out->a0orb0, nfet->CMOSN, pfet->CMOSP, Gnd->gnd) ----------
+M1000 nor_out a0 gnd gnd CMOSN w=10 l=2
++  ad=60 pd=32 as=150 ps=90
+M1001 a0orb0 nor_out vdd vdd CMOSP w=20 l=2
++  ad=100 pd=50 as=300 ps=140
+M1002 a_7_30# a0 vdd vdd CMOSP w=40 l=2
++  ad=240 pd=92 as=0 ps=0
+M1003 nor_out b0 a_7_30# vdd CMOSP w=40 l=2
++  ad=200 pd=90 as=0 ps=0
+M1004 a0orb0 nor_out gnd gnd CMOSN w=10 l=2
++  ad=50 pd=30 as=0 ps=0
+M1005 gnd b0 nor_out gnd CMOSN w=10 l=2
++  ad=0 pd=0 as=0 ps=0
+C0 vdd gnd 2.01fF
+*--------- Inputs (same as pre-layout)
+Va0 a0 gnd pulse(0V 1.8V 20n 0.01n 0.01n 20n 40n)
+Vb0 b0 gnd pulse(0V 1.8V 10n 0.01n 0.01n 10n 20n)
+.control
+set hcopypscolor=1
+set color0=white
+set color1=black
+tran 0.01n 80n
+set curplottitle="Aaron A-2025102103-q1-or (post-layout)"
+plot v(a0) v(b0) v(a0orb0)
+.endc
+.end

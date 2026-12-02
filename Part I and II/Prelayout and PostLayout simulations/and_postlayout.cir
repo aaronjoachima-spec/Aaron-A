@@ -1,0 +1,56 @@
+
+.include TSMC_180nm.txt
+
+.param SUPPLY=1.8
+.global gnd
+
+Vdd vdd 0 'SUPPLY'
+
+* ---------- Post-layout extracted AND gate ----------
+.option scale=0.09u
+
+* NAND gate: PMOS parallel network
+M1001 nand_out a0 vdd vdd CMOSP w=20 l=2
++ ad=360 pd=76 as=400 ps=120
+
+M1002 nand_out b0 vdd vdd CMOSP w=20 l=2
++ ad=0 pd=0 as=0 ps=0
+
+* NAND gate: NMOS series network
+M1003 nand_out a0 nmid gnd CMOSN w=20 l=2
++ ad=360 pd=76 as=320 ps=72
+
+M1005 nmid b0 gnd gnd CMOSN w=20 l=2
++ ad=320 pd=72 as=0 ps=0
+
+* Inverter stage
+M1000 out nand_out vdd vdd CMOSP w=20 l=2
++ ad=120 pd=52 as=120 ps=52
+
+M1004 out nand_out gnd gnd CMOSN w=10 l=2
++ ad=150 pd=50 as=120 ps=44
+
+* ---------- Extracted parasitic capacitance ----------
+C0 vdd gnd 1.74fF
+
+* ---------- Input signals ----------
+Va0 a0 gnd pulse(0 1.8 20n 0.01n 0.01n 20n 40n)
+
+Vb0 b0 gnd pulse(0 1.8 10n 0.01n 0.01n 10n 20n)
+
+* ---------- Transient simulation ----------
+.control
+
+set hcopypscolor=1
+set color0=white
+set color1=black
+
+tran 0.01n 80n
+
+set curplottitle="Aaron A-2025102103-Postlayout-AND"
+
+plot v(a0) v(b0) v(out)
+
+.endc
+
+.end

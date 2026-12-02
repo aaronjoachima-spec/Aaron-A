@@ -1,0 +1,74 @@
+.include TSMC_180nm.txt
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.param Wn=10*LAMBDA
+.param Wp=20*LAMBDA
+.param L={2*LAMBDA}
+.global gnd
+Vdd vdd 0 'SUPPLY'
+* ---------- CMOS inverter with parameterised widths ----------
+.subckt inv y z vd gd wp={Wp} wn={Wn}
+M1 y z gd gnd CMOSN W={wn} L={L}
++ AS={2.5*L*wn} PS={5*L+2*wn}
++ AD={2.5*L*wn} PD={5*L+2*wn}
+M2  y  z  vd  vd  CMOSP  W={wp}  L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+.ends inv
+* -------- STATIC D LATCH --------
+.subckt slatch d en enbar q vdd gnd wp={Wp} wn={Wn}
+
+* Input transmission gate
+M1 x enbar d vdd CMOSP W={wp} L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+
+M2 x en d gnd CMOSN W={wn} L={L}
++ AS={2.5*L*wn} PS={5*L+2*wn}
++ AD={2.5*L*wn} PD={5*L+2*wn}
+
+* Two cross-coupled inverters
+X1 qb x vdd gnd inv wp={wp} wn={wn}
+X2 q qb vdd gnd inv wp={wp} wn={wn}
+
+* Feedback transmission gate
+M3 x en q vdd CMOSP W={wp} L={L}
++ AS={2.5*L*wp} PS={5*L+2*wp}
++ AD={2.5*L*wp} PD={5*L+2*wp}
+
+M4 x enbar q gnd CMOSN W={wn} L={L}
++ AS={2.5*L*wn} PS={5*L+2*wn}
++ AD={2.5*L*wn} PD={5*L+2*wn}
+
+.ends slatch
+*-------- D Flip-Flop
+.subckt dff d clk clkbar q vdd gnd wp={Wp} wn={Wn}
+
+* Master: transparent when CLK = 0
+Xm d clkbar clk qm vdd gnd slatch wp={wp} wn={wn}
+
+* Slave: transparent when CLK = 1
+Xs qm clk clkbar q vdd gnd slatch wp={wp} wn={wn}
+
+.ends dff
+
+*----------------------
+Xinv1 clkbar clk vdd gnd inv wp={Wp} wn={Wn}
+Xdff1 a0in clk clkbar a0 vdd gnd dff wp={Wp} wn={Wn}
+*-----------------------Inputs
+**---hold time=0.17ns, set up time=0.06ns, tcq=0.2ns
+Va0in a0in gnd pulse 0 1.8 9n 0n 0n 20n 30n
+Vclk clk gnd pulse 0 1.8 10n 0n 0n 10n 20n
+.control
+set hcopypscolor=1
+set color0=white
+set color1=black
+tran 0.01n 80n
+set curplottitle="Aaron A-2025102103-q1-dff"
+plot v(a0in) v(clk)
+plot v(a0)
+meas tran Tcq trig v(clk) val=0.9 rise=1 targ v(a0) val=0.9 rise=1
+meas tran thold trig v(clk) val=0.9 rise=1 targ v(a0in) val=0.9 fall=1
+meas tran tsetup trig v(a0in) val=0.9 rise=1 targ v(clk) val=0.9 rise=1
+.endc
+.end

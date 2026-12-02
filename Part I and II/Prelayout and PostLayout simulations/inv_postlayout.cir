@@ -1,0 +1,30 @@
+.include TSMC_180nm.txt
+
+.param SUPPLY=1.8
+.global gnd
+
+Vdd vdd 0 'SUPPLY'
+
+* ---------- Post-layout extracted CMOS inverter ----------
+.option scale=0.09u
+
+M1000 out in vdd vdd CMOSP w=20 l=2
++ ad=120 pd=52 as=120 ps=52
+
+M1001 out in gnd gnd CMOSN w=10 l=2
++ ad=70 pd=34 as=70 ps=34
+
+* ---------- Input pulse ----------
+Va0 in gnd pulse 1.8 0 10n 0.01n 0.01n 10n 20n
+
+* ---------- Simulation ----------
+.control
+set hcopypscolor=1
+set color0=white
+set color1=black
+
+tran 0.01n 80n
+plot v(in) v(out)
+.endc
+
+.end

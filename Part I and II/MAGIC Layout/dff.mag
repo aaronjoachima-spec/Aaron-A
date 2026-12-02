@@ -1,0 +1,29 @@
+magic
+tech scmos
+timestamp 1764400000
+<< labels >>
+rlabel metal1 59 40 61 42 0 qb_m
+rlabel metal1 43 34 45 36 0 x_m
+rlabel metal1 82 40 84 42 0 qm
+rlabel metal1 66 34 68 36 0 qb_m
+rlabel metal1 1 30 3 32 0 a0in
+rlabel metal1 25 79 27 81 0 clkbar
+rlabel metal1 10 79 12 81 0 clk
+rlabel metal1 17 60 19 62 0 x_m
+rlabel metal1 0 0 2 2 0 gnd
+rlabel metal1 50 92 52 94 0 vdd
+rlabel metal1 151 40 153 42 0 qb_s
+rlabel metal1 135 34 137 36 0 x_s
+rlabel metal1 174 40 176 42 0 a0
+rlabel metal1 158 34 160 36 0 qb_s
+rlabel metal1 93 30 95 32 0 qm
+rlabel metal1 117 79 119 81 0 clk
+rlabel metal1 102 79 104 81 0 clkbar
+rlabel metal1 109 60 111 62 0 x_s
+rlabel metal1 92 0 94 2 0 gnd
+rlabel metal1 142 92 144 94 0 vdd
+rlabel metal1 -25 40 -23 42 0 clkbar
+rlabel metal1 -41 34 -39 36 0 clk
+rlabel metal3 -47 100 -45 102 0 clk
+rlabel metal3 -26 109 -24 111 0 clkbar
+<< end >>
